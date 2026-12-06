@@ -1,0 +1,23 @@
+{
+  "_note": "L0 keyword rules written only from the Failure Cause Description strings in the data (codes 501-538) before any model was trained; frozen by SHA-256 in results/l0_freeze.json. Patterns are Python regexes applied to the lowercased narrative.",
+  "classes": {
+    "526": ["\\bloose\\b", "\\bloose closure"],
+    "515": ["\\bhuman error\\b", "\\berror\\b"],
+    "511": ["\\bdropped\\b", "\\bdrop\\b"],
+    "517": ["\\bimproper preparation\\b", "\\bimproper(ly)? prepared\\b", "\\bimproper\\b"],
+    "513": ["\\bforklift\\b", "\\bfork lift\\b"],
+    "521": ["\\binadequate preparation\\b", "\\binadequately prepared\\b"],
+    "508": ["\\bdefective\\b", "\\bdefect\\b"],
+    "516": ["\\bsharp\\b", "\\bprotruding\\b", "\\bnails?\\b"],
+    "OTHER": ["\\babrasion\\b", "\\bbroken\\b", "\\bself[- ]ignition\\b", "\\bpolymerization\\b",
+              "\\bconvey[eo]r\\b", "\\bmaterial handling equipment\\b", "\\bcorrosion\\b",
+              "\\bderailment\\b", "\\bdeterioration\\b", "\\baging\\b", "\\bfire\\b", "\\btemperature\\b",
+              "\\bheat\\b", "\\bfreezing\\b", "\\baccident damage protection\\b", "\\bblocking\\b",
+              "\\bbracing\\b", "\\bmaintenance\\b", "\\bprocedures\\b", "\\btraining\\b",
+              "\\bincompatible\\b", "\\bincorrectly sized\\b", "\\bmisaligned\\b", "\\bmissing\\b",
+              "\\boverfilled\\b", "\\bover-?pressurized\\b", "\\brollover\\b", "\\bstub sill\\b",
+              "\\bthreads worn\\b", "\\bcross threaded\\b", "\\btoo much weight\\b", "\\bvalve open\\b",
+              "\\bvandalism\\b", "\\bvehicular crash\\b", "\\bwater damage\\b"]
+  },
+  "decision": "score = number of distinct patterns matched per class; rank by score, ties and zero scores broken by class frequency order (first-listed class, whole population); no match predicts the majority class"
+}

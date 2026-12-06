@@ -1,0 +1,33 @@
+{
+  "_frozen": "Written 2026-12-05 after G0 passed and after L0 was frozen, before any classifier was trained or any agreement or flag number existed. SHA-256 recorded by p5_models.py in results/config_freeze.json. Values from REVIEW.md C3, C4, C6, C7, C8 and GATE.md 5.4; never edited after P5 starts.",
+  "seed": 20261205,
+  "classes": ["526", "515", "511", "517", "513", "521", "508", "516", "OTHER"],
+  "merged_sensitivity": {"merge": ["517", "521"], "name": "517+521"},
+  "population": "reports with incident date from 2010-01-01, at least one cause code, and a candidate narrative (non-empty, not attachment-name only, at least 10 words)",
+  "features": {
+    "word_tfidf": {"ngram_range": [1, 2], "min_df": 5, "max_features": 100000, "sublinear_tf": true},
+    "char_tfidf": {"analyzer": "char_wb", "ngram_range": [3, 5], "min_df": 5, "max_features": 100000, "sublinear_tf": true},
+    "fit_scope": "vectorizers fit on the training folds only"
+  },
+  "models": {
+    "lr": {"type": "LogisticRegression", "C": 4.0, "solver": "saga", "max_iter": 200, "tol": 0.001},
+    "cnb": {"type": "ComplementNB", "alpha": 0.3}
+  },
+  "training_target": "first-listed class",
+  "folds": {"n_splits": 5, "grouped_by": "normalized Carrier Reporter Name", "random_folds": "KFold shuffle with seed (comparison only)"},
+  "flag_rule": {
+    "contradicted": "both L1 models rank the same class outside C first; mean out-of-fold probability of that class >= threshold; no class in C among the top 3 of the mean probability",
+    "threshold": 0.6,
+    "sensitivity_thresholds": [0.5, 0.7]
+  },
+  "reference_sample": {"flagged": 150, "not_flagged": 100, "uninformative": 50, "pass_b": 100,
+                       "seed_uninformative": 1, "seed_flagged": 2, "seed_not_flagged": 3, "seed_pass_b": 4, "seed_packet_order": 5,
+                       "bootstrap_reps": 2000},
+  "criteria": {
+    "G0": {"min_reports": 50000, "max_shared_share": 0.5},
+    "S1": {"margin_points": 10, "permuted_within_points_of_majority": 2, "statistic": "top-1 any-match, LR, grouped folds, nine classes"},
+    "S2": {"pass_precision": 0.70, "pass_wilson_lower": 0.60, "candidate_precision": 0.50},
+    "S3": {"pass_kappa": 0.60, "merged_primary_kappa": 0.40, "statistic": "Cohen kappa pass A vs pass B on supported / not supported (cannot tell = not supported)"},
+    "S4": {"share_517_521_flows": 0.5}
+  }
+}
