@@ -1,0 +1,5 @@
+{
+  "_frozen": "Amendment A1 to config_r2.json, written 2026-12-06 18:18 UTC before any transformer fine-tune on real folds (only a 256-row smoke run and a speed benchmark existed: 0.79 s per training step of 32 at 128 tokens, 0.72 s per evaluation batch of 128, Apple MPS). The config_r2.json sizes (16,000 train, 6,000 eval per fold) would need about 77 minutes for 10 folds, over the 60-minute wall-time cap set by the commander, so only the two subsample sizes change. Every other transformer setting stays as in config_r2.json. config_r2.json itself is unchanged so its caches stay valid.",
+  "train_subsample_per_fold": 8000,
+  "eval_subsample_per_fold": 4000
+}
