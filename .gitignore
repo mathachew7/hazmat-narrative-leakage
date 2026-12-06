@@ -7,3 +7,10 @@ results/
 *.csv
 *.pkl
 .pytest_cache/
+
+# Paper files stay local until acceptance
+paper/
+*.pdf
+*.tex
+*.bib
+latex/
