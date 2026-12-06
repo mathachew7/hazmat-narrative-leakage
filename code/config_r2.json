@@ -1,0 +1,55 @@
+{
+  "_frozen": "Written 2026-12-06 before any round-2 agreement, leakage or transformer number existed. Diagnostics already seen before freezing: fold sizes of the p5 grouped folds and the train-fold-majority predictor (M3), and exact-duplicate key counts in the 2010-2023 mirror (M5). SHA-256 recorded by round2.py in results/r2_manifest.json. Not edited after round2.py first ran.",
+  "seed": 20261205,
+  "near_duplicates": {
+    "text": "normalized narrative (common.norm_text) of the 213,306 modelling reports",
+    "vectorizer": {"analyzer": "word", "ngram_range": [1, 2], "min_df": 2, "sublinear_tf": true, "norm": "l2"},
+    "fit_scope": "all unique normalized narratives; unsupervised, no labels used",
+    "threshold_cosine": 0.9,
+    "candidates": {"method": "TruncatedSVD of the TF-IDF matrix, then exact TF-IDF cosine on candidate pairs",
+                   "svd_components": 256, "top_k": 50, "svd_cosine_min": 0.8, "chunk_rows": 2048},
+    "recall_check": {"n_unique_texts": 3000, "method": "brute-force exact TF-IDF cosine within the random subset vs candidate method"},
+    "cluster": "connected components of exact-duplicate groups plus verified near-duplicate edges (union-find)"
+  },
+  "leakage_conditions": {
+    "R": "KFold shuffle (same seed as p5), all 213,306 reports",
+    "G": "GroupKFold by normalized reporter (same folds as p5)",
+    "D": "GroupKFold by near-duplicate cluster (template copies kept together; reporters may cross folds)",
+    "CLEAN": "GroupKFold by connected component of reporter groups joined through shared near-duplicate clusters; if the largest component holds more than 50% of reports, CLEAN falls back to the G folds with every test report whose near-duplicate cluster also occurs in its training fold removed from scoring (purged), and the number purged is reported",
+    "R_dedup": "KFold shuffle on one representative per near-duplicate cluster (smallest Report Number)",
+    "G_dedup": "GroupKFold by reporter on the same representatives",
+    "PERM_R": "permuted-within-mode narratives (same permutation as p5) under R folds; M3 diagnostic",
+    "models": ["LR", "CNB"],
+    "model_settings": "identical to config.json (features, LR, CNB); vectorizers fit on training folds only",
+    "parallel_folds": 2
+  },
+  "intervals": {"method": "cluster bootstrap over normalized reporter groups, percentile 95%", "reps": 1000,
+                "paired_differences": "same bootstrap draws for both conditions (rows scored in both)"},
+  "m3_diagnostics": ["fold sizes and class shares per G fold", "train-fold majority predictor", "train-fold prior-sampled predictor",
+                     "share of permuted-model top-1 equal to the train-fold majority", "PERM_R"],
+  "transformer": {
+    "model": "distilroberta-base (Hugging Face hub, downloaded once)",
+    "max_length": 128, "batch_size": 32, "epochs": 1, "lr": 3e-5, "weight_decay": 0.01, "warmup_share": 0.06,
+    "schedule": "linear decay", "device": "mps if available else cpu",
+    "train_subsample_per_fold": 16000,
+    "eval_subsample_per_fold": 6000,
+    "eval_always_includes": "every reference-sample report (packet pass A, flagged and not-flagged strata) that falls in the test fold",
+    "splits": ["R", "G"],
+    "target": "first-listed class (nine classes), as in config.json",
+    "comparator": "TF-IDF LR (config.json settings) trained on the identical training subsample and scored on the identical evaluation rows; the full-data LR out-of-fold predictions on the same rows are also reported",
+    "flag_rule_single_model": "top-1 class outside the coded set C, its probability >= 0.6, no class in C among the top 3",
+    "flag_precision": "share of reference-sample reports (flagged and not-flagged strata, pass A verdicts, cannot tell = not supported) that the model flags and pass A judges not supported; unweighted with Wilson interval and inverse-probability weighted by stratum",
+    "determinism": "predictions cached in data/interim/r2_transformer.pkl keyed by the SHA-256 of this file; reruns reuse the cache unless --force"
+  },
+  "count_gap": {
+    "duplicate_keys": {
+      "K1": ["Date Of Incident", "Time Of Incident", "Carrier Reporter Name", "Incident City", "Commodity Long Name", "normalized narrative"],
+      "K2": ["Date Of Incident", "Time Of Incident", "Carrier Reporter Name", "Incident City", "Commodity Long Name"],
+      "K3": ["Date Of Incident", "Carrier Reporter Name", "Incident City", "normalized narrative"],
+      "K4": ["Date Of Incident", "Time Of Incident", "Carrier Reporter Name", "Incident City"]
+    },
+    "scope_fields_scanned": ["Report Type", "Undeclared Hazmat Shipment Ind", "No Release Result Ind", "Incident Country", "Mode Of Transportation", "Report Submission Source", "Serious Incident Ind", "Transportation Phase", "General Package Type", "Damage More Than 500"],
+    "scan_rule": "keep or drop one value of one field; exploratory only, never used as the analysis population",
+    "headline_rerun": "if K1 duplicates exceed 2% of the modelling population, retrain LR under G on the de-duplicated set; otherwise rescore the stored G predictions on the de-duplicated subset"
+  }
+}
